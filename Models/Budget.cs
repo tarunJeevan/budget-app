@@ -4,25 +4,23 @@ namespace BudgetApp.Models;
 
 public class Budget
 {
-    public Guid Id { get; set; }
+    public int Id { get; set; }
     
-    public Guid UserId { get; set; } // Foreign key to owning User entity
+    // Foreign key to owning User entity
+    public int UserId { get; set; }
+    public User User { get; set; } = null!;
     
     [Required(ErrorMessage = "Budget name is required.")]
-    [StringLength(50, ErrorMessage = "Budget name cannot exceed 50 characters.")]
+    [StringLength(30, ErrorMessage = "Budget name cannot exceed 30 characters.")]
     public string Name { get; set; } = null!;
     
-    [Required(ErrorMessage = "Budget allocation type must be set.")]
-    public AllocationType AllocationType { get; set; }
-    
     // Optional budget cap; income and expense total cannot exceed this amount if set
-    [Required(ErrorMessage = "Budget amount must be set")]
-    [Range(1, double.MaxValue)]
-    public decimal BudgetedAmount { get; set; }
+    [Range(0.01, double.MaxValue, ErrorMessage = "Budget cap must be greater than zero if set.")]
+    public decimal? BudgetCap { get; set; }
     
     // Current amount spent in this budget period
     [Range(0, double.MaxValue)]
-    public decimal AmountSpent { get; set; } = 0;
+    public decimal CurrentAmount { get; set; }
 
     [Required(ErrorMessage = "Start date is required.")]
     public DateTime StartDate { get; set; } = DateTime.UtcNow;
@@ -30,8 +28,6 @@ public class Budget
     [Required(ErrorMessage = "End date is required.")]
     public DateTime EndDate { get; set; }
     
-    public decimal GetAmountSpent() =>
-        AllocationType == AllocationType.Percentage
-            ? (AmountSpent / BudgetedAmount) * 100
-            : AmountSpent;
+    public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+    public ICollection<BudgetCategory> BudgetCategories { get; set; } = new List<BudgetCategory>();
 }
